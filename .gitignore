@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.*
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+*.cache
+
+# OS
+.DS_Store
+Thumbs.db

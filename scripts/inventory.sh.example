@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# 棚卸し用スクリプト雛形 — SSH先で実行してサーバー情報を収集する
+#
+# 使い方:
+#   ssh user@host 'bash -s' < scripts/inventory.sh.example \
+#     > docs/inventory/raw/inventory_$(date +%Y%m%d).txt
+#
+# macOS の SSH ログインシェルは Homebrew の PATH を引き継がない。
+# このスクリプト先頭の export PATH を必ず残すこと。
+
+export PATH=/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:$PATH
+
+echo "=== DATE ==="
+date
+
+echo "=== HOSTNAME ==="
+hostname
+
+echo "=== OS ==="
+uname -a
+
+echo "=== DISK ==="
+df -h
+
+echo "=== MEMORY ==="
+vm_stat 2>/dev/null || free -h 2>/dev/null || echo "N/A"
+
+echo "=== PROCESSES (top 20 by CPU) ==="
+ps aux --sort=-%cpu 2>/dev/null | head -21 \
+  || ps aux | sort -k3 -rn | head -20
+
+echo "=== LISTENING PORTS ==="
+ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null || lsof -i -P -n 2>/dev/null | grep LISTEN
+
+echo "=== DOCKER CONTAINERS ==="
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null || echo "Docker not available"
+
+echo "=== LAUNCHD SERVICES (macOS) ==="
+launchctl list 2>/dev/null | grep -v "^-" | head -30 || echo "Not macOS or launchctl not available"
+
+echo "=== SYSTEMD SERVICES (Linux) ==="
+systemctl list-units --type=service --state=running 2>/dev/null | head -30 || echo "Not Linux or systemctl not available"

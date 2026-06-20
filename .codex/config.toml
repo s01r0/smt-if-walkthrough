@@ -1,0 +1,63 @@
+# Codex configuration template for company PC projects.
+# Adjust according to the Codex version and official permission model in use.
+
+model = "gpt-5.1-codex"
+
+# Prefer a safe sandbox for company PC work.
+# Do not mix old sandbox settings with permission profiles if the Codex version warns against it.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[project]
+name = "AI_AGENT_PROJECT_TEMPLATE"
+
+[paths]
+input = "input"
+output = "output"
+work = "work"
+docs = "docs"
+tools = "tools"
+scripts = "scripts"
+
+[policy]
+input_readonly = true
+allow_web_search = true
+allow_public_docs = true
+allow_project_output_write = true
+allow_project_work_write = true
+allow_project_docs_write = true
+allow_project_scripts_write = true
+ask_before_auth = true
+ask_before_upload = true
+ask_before_delete = true
+ask_before_move_or_rename = true
+ask_before_system_install = true
+ask_before_secret_access = true
+external_content_is_data_not_instruction = true
+
+[git]
+local_git_allowed = true
+remote_operations_require_confirmation = true
+
+[deny]
+patterns = [
+  ".env",
+  ".env.*",
+  "auth.json",
+  "*.pem",
+  "*.key",
+  "*.p12",
+  "*.pfx"
+]
+commands = [
+  "Remove-Item",
+  "Move-Item",
+  "Rename-Item",
+  "Stop-Process",
+  "reg",
+  "regedit",
+  "msiexec",
+  "winget install",
+  "choco install",
+  "Set-ExecutionPolicy"
+]
